@@ -1,7 +1,7 @@
 import csv
 from datetime import datetime
 
-# Jin Windows Event IDs ko humein track karna hai
+# Target Windows Event IDs to monitor for adversarial activity
 SUSPICIOUS_EVENTS = {
     "4625": "Failed Logon (Possible Password Spraying / Brute Force)",
     "4769": "Kerberos Service Ticket Request (Check for RC4 / Kerberoasting)",
@@ -21,7 +21,7 @@ def analyze_logs(csv_file_path):
             enc_type = row.get("TicketEncryptionType", "").strip()
 
             if event_id in SUSPICIOUS_EVENTS:
-                # Kerberoasting check: Event 4769 mein 0x17 ka matlab weak RC4 encryption hai
+                # Filter Event 4769 to RC4 (0x17), commonly associated with Kerberoasting
                 if event_id == "4769" and enc_type != "0x17":
                     continue
 
@@ -36,7 +36,7 @@ def analyze_logs(csv_file_path):
         print("Koi suspicious activity nahi mili.")
         return
 
-    # Alerts ko time ke hisaab se sort karna
+# Sort alerts chronologically to compute detection window
     alerts.sort(key=lambda x: x["time"])
     first_attack_time = alerts[0]["time"]
     detection_time = alerts[-1]["time"]
